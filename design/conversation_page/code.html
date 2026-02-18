@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PingFlirt - Conversations</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "primary": "#f6558b",
+                "background-light": "#f8f5f6",
+                "background-dark": "#221016",
+              },
+              fontFamily: {
+                "display": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .chat-container {
+            height: calc(100vh - 80px);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900">
+<div class="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark overflow-x-hidden">
+<!-- Navbar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-primary/10 bg-white px-6 md:px-10 py-3 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-primary">
+<div class="size-8">
+<svg fill="currentColor" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M44 11.2727C44 14.0109 39.8386 16.3957 33.69 17.6364C39.8386 18.877 44 21.2618 44 24C44 26.7382 39.8386 29.123 33.69 30.3636C39.8386 31.6043 44 33.9891 44 36.7273C44 40.7439 35.0457 44 24 44C12.9543 44 4 40.7439 4 36.7273C4 33.9891 8.16144 31.6043 14.31 30.3636C8.16144 29.123 4 26.7382 4 24C4 21.2618 8.16144 18.877 14.31 17.6364C8.16144 16.3957 4 14.0109 4 11.2727C4 7.25611 12.9543 4 24 4C35.0457 4 44 7.25611 44 11.2727Z"></path>
+</svg>
+</div>
+<h2 class="text-slate-900 text-xl font-bold leading-tight tracking-[-0.015em]">PingFlirt</h2>
+</div>
+<label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-full h-full bg-primary/5">
+<div class="text-primary/60 flex items-center justify-center pl-4 rounded-l-full">
+<span class="material-symbols-outlined">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 border-none bg-transparent focus:outline-0 focus:ring-0 h-full placeholder:text-primary/40 px-4 pl-2 text-base font-normal" placeholder="Search matches..." value=""/>
+</div>
+</label>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center rounded-full h-10 w-10 bg-primary/5 text-primary hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="flex items-center justify-center rounded-full h-10 w-10 bg-primary/5 text-primary hover:bg-primary/10 transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-primary" data-alt="User profile avatar close up" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAAx9dQtV1ioo3sDy8RedsMvhG33QASVeiP4y3Tw_VK4AwwMQqdOl-4SBRbzL_J5DlMEf7_qs3vqj428bBPEwKZJpDGrkUzdieiGc6Z3mSJeKQVZb5qHUD8DB0ZMYEk05kmGT4j0WWXIrdoHUtCVdWbxaRpJMrBdVF36d5E3cJdSNEY3vbe7G5FnIQc_kdqDV_qgA7SXFDrP33gdeBzTdywoDpSkWoGTnlrtR6dlNfIbNcRV6gunmy3IedRw3Ba6gZ4WTDZKXrOJTc");'></div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex flex-1 overflow-hidden chat-container max-w-[1440px] mx-auto w-full px-0 md:px-4 py-0 md:py-4">
+<!-- Sidebar -->
+<div class="w-full md:w-1/3 lg:w-1/4 flex flex-col bg-white border-r border-primary/10 md:rounded-l-xl overflow-hidden shadow-sm">
+<div class="p-4 border-b border-primary/5 flex items-center justify-between">
+<h1 class="text-xl font-bold text-slate-800">Messages</h1>
+<button class="text-primary rounded-full p-1 hover:bg-primary/10">
+<span class="material-symbols-outlined">edit_square</span>
+</button>
+</div>
+<div class="overflow-y-auto flex-1">
+<!-- Conversation List -->
+<div class="flex items-center gap-4 bg-primary/10 px-4 py-4 cursor-pointer border-l-4 border-primary">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Sarah profile picture smiling" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAPOTTlmBUZ-dkePkdNFZ2vYLOj4zcV3texYCfrjTXawGzYLFKu_rzt38r1PWBGh0TSpiylidiH4r7X3yUY8SyM7S1h-agbJdldtFAlRjud8Ow9oqPZzApBMqRrzQ7byH2svh6buFs0LRwSF-L7kPMf1M9yNvXqGZ1CjY24gV0Zy7JGMHKOhzHHDFr_bYecDXrtMYdYCve_NE-jCInhEARM0O9DIdJdVgFD3xU4xZWVf2BBtipeJU0YcRFOg0pFoMhOR0oMhddVbEE");'></div>
+<div class="absolute bottom-0 right-0 size-3.5 rounded-full bg-green-500 border-2 border-white"></div>
+</div>
+<div class="flex flex-col flex-1 overflow-hidden">
+<div class="flex justify-between items-baseline">
+<p class="text-slate-900 text-base font-bold truncate">Sarah Jenkins</p>
+<span class="text-primary text-xs font-semibold">2m</span>
+</div>
+<p class="text-primary text-sm font-medium truncate">Hey, how's your day going?</p>
+</div>
+</div>
+<div class="flex items-center gap-4 px-4 py-4 cursor-pointer hover:bg-slate-50 transition-colors border-l-4 border-transparent">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Jessica profile photo portrait" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD-O4UEUi_EdA1vtO-FJNE-ppciJtt4XXBT972AmaHbySNpxpKUmcSRC4CfMm-iEqVtsq7IGCz_95t16svSH5x2Ju3VGlRx__flTDgQcBb_3UpDBJ8Uy5AurVbW1drYS4hP_S6rOLWiloFbfIvyrNersakHYBZxwJc-pkjQsfqGxCo9rNIkK6Pe0Pzq_wovCLv-A3R8Qh5lkyFz0ZfiLDvgaslWq9Tyx35XWUqfyGanDQYHsMhbIO77C63vDQJGA00RSSFglUj3yyk");'></div>
+</div>
+<div class="flex flex-col flex-1 overflow-hidden">
+<div class="flex justify-between items-baseline">
+<p class="text-slate-900 text-base font-bold truncate">Jessica Miller</p>
+<span class="text-slate-400 text-xs">1h</span>
+</div>
+<p class="text-slate-500 text-sm truncate">That sounds like fun! Let's...</p>
+</div>
+<div class="size-2 rounded-full bg-primary shrink-0"></div>
+</div>
+<div class="flex items-center gap-4 px-4 py-4 cursor-pointer hover:bg-slate-50 transition-colors border-l-4 border-transparent opacity-70">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full h-14 w-14" data-alt="Chloe smiling profile photo" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCMixF1Ufro2R0fzxjQ52uHFb2gARlymUQzXy6kqttv948pjm56woxwXdIEx9b0yP3FdopdkvZ4xpPel5-j0ks0fRw52GkLOCXc2fs6QszrSFxIIWY68HZDSYiS0367mMxyB79d1Rfb_VnOOvzWYhMROTOqTz8dwLj2DsUX4-Nce7hsL2aMBgC69B7K-PKitAlGkHnnxjVky5umUMbHtXUZZ59D_K1B4tcTOdxMiJDs6ERPpHJ3PKCAkupoz9Nodh4Y0-pcHJIlbvg");'></div>
+<div class="flex flex-col flex-1 overflow-hidden">
+<div class="flex justify-between items-baseline">
+<p class="text-slate-900 text-base font-bold truncate">Chloe Chen</p>
+<span class="text-slate-400 text-xs">Yesterday</span>
+</div>
+<p class="text-slate-500 text-sm truncate">I really loved that movie too!</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Chat Window -->
+<div class="hidden md:flex flex-1 flex-col bg-white md:rounded-r-xl overflow-hidden relative shadow-sm">
+<!-- Chat Header -->
+<div class="flex items-center justify-between px-6 py-3 border-b border-primary/10">
+<div class="flex items-center gap-3">
+<div class="relative">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10" data-alt="Sarah Jenkins profile avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBnkValIOjwwhhPz58ahf8f28M-lXWFMAUHsa_9zlFQa18zjzJveTOkebwIm34_tj8JnlG7Z60Tz2AQU5H43-k0xRHAWx6n42UOlN9TIg8WIVU2vr5x-hK697YbD3xsrSGNRljB_expcG2RPH-98kQpkl5mooiSnvWe8uYytdSdYkzlJmcHj2sm3J2HzoKfTfOLYxuC7u9X3RSvb6B3DD2MlAyUzmsRF-XeCLgGt4TUAtXBCrLaaX9gHwGwZ4y-rXV8qnCDmRqOf2U");'></div>
+<div class="absolute bottom-0 right-0 size-3 rounded-full bg-green-500 border-2 border-white"></div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<h3 class="text-slate-900 text-base font-bold">Sarah Jenkins</h3>
+<span class="text-[10px] bg-green-100 text-green-600 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider">Online</span>
+</div>
+<p class="text-slate-400 text-xs italic">Taking a little break...</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">videocam</span>
+</button>
+<button class="text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">call</span>
+</button>
+<button class="text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">info</span>
+</button>
+</div>
+</div>
+<!-- Chat Body -->
+<div class="flex-1 overflow-y-auto p-6 flex flex-col gap-6 bg-[#fdfafb]">
+<div class="flex justify-center">
+<span class="bg-slate-200/50 text-slate-500 text-[10px] px-3 py-1 rounded-full font-bold uppercase tracking-widest">Today</span>
+</div>
+<!-- Bot/Other Message -->
+<div class="flex gap-3 max-w-[80%]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 shrink-0 mt-auto" data-alt="Sarah small avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCEYrtfvPUMyLNaHonjglCkr-ERIKPdY_5NbhhVm0Aj6K6aDKx6e1P7QpgIu78AP_pq4szyE0Mky0tTwDO4BkJK35ikhuFW9R2oA8rv_q81elZIlnShYTCbb9-PYZLMmAsIZrb6hBfsdtrKBTEVqkp63RG1NKrZi0Nxi6XTKtZVlF930rjw7vZGhfCok1z36GuXl9U0I47Z_MPGHAQXDYEgmJSOt_lv7PYAoZ_LOLR9A-hR3rPpAus3u0J1Pc6UYqIZMGePg7TS-NU");'></div>
+<div class="flex flex-col gap-1">
+<div class="bg-[#ffe8f0] text-slate-800 p-4 rounded-xl rounded-bl-none shadow-sm">
+<p class="text-sm">Hi there! I saw you're also into photography. What's your favorite camera to use? 📸</p>
+</div>
+<span class="text-[10px] text-slate-400 ml-1">10:42 AM</span>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-col items-end gap-1 self-end max-w-[80%]">
+<div class="bg-[#f0e8ff] text-slate-800 p-4 rounded-xl rounded-br-none shadow-sm">
+<p class="text-sm">Hey Sarah! I'm currently obsessed with my Fuji X100V. The film simulations are just amazing.</p>
+</div>
+<span class="text-[10px] text-slate-400 mr-1 flex items-center gap-1">10:45 AM <span class="material-symbols-outlined text-[12px] text-primary">done_all</span></span>
+</div>
+<!-- Bot/Other Message -->
+<div class="flex gap-3 max-w-[80%]">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 shrink-0 mt-auto" data-alt="Sarah small avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDWm0FGGjBSJqvN1UCsIWBejMTHP3HYxWKNIlBW5ps5b6Ix3ZK8xdfvzTcCmpZNF7oycEU0AHzTUG_F3Ho59Wp8TpTUiqyZ3JlfLbyx5w6vOHt0AmrEUQ06tRlsksAHii36YNqu-LTKzHVnJmzMtpmg_Ntt9ZOBUv764ADE6vlVsNEo66JiRV_oeIjTP9nornoApBaay0qriATWeSWRYKzJ87wTnsI4T7qt8LfbUFDQdlhVgJTpoac5z9CcZFL5X-mZttcLIobwBwo");'></div>
+<div class="flex flex-col gap-1">
+<div class="bg-[#ffe8f0] text-slate-800 p-4 rounded-xl rounded-bl-none shadow-sm">
+<p class="text-sm">Hey, how's your day going?</p>
+</div>
+<span class="text-[10px] text-slate-400 ml-1">10:48 AM</span>
+</div>
+</div>
+<!-- Typing Indicator -->
+<div class="flex gap-3 items-center">
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-8 shrink-0" data-alt="Sarah typing avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuANXquR29yUSreCGNhiTtw4GSayii2HmchYGAog_UzwB3eX40s8bqDOaZIwW2l4gNQNQRW71dHnK_Z9J_ygq63iyAYE7YY8ESoMDLjsN1nrDgDxrSMii1xIvh9AMGW1WCzJlAY7xygzZwf3JuQkmPq3eyHmUwHy6QfufALxndck5BkSAQimzAxiD3ywVy_2Q7OfY4feKkehdazrQqRYeHQC9IBY_bpxyQker8ekiLHRBli8K5TZY7re8sF_bUPTR4PBzPD2wSvjUp8");'></div>
+<div class="bg-slate-100 flex gap-1 p-3 rounded-full px-4">
+<div class="size-1.5 bg-slate-400 rounded-full animate-bounce"></div>
+<div class="size-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+<div class="size-1.5 bg-slate-400 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+</div>
+</div>
+</div>
+<!-- Chat Input -->
+<div class="p-6 bg-white border-t border-primary/10 relative">
+<!-- Spark Counter -->
+<div class="absolute -top-12 right-6 flex items-center gap-2 bg-white/90 backdrop-blur px-3 py-1.5 rounded-full shadow-lg border border-primary/20">
+<span class="material-symbols-outlined text-primary text-base">bolt</span>
+<span class="text-xs font-bold text-slate-700">12 Sparks remaining</span>
+</div>
+<div class="flex items-end gap-3">
+<button class="mb-2 text-slate-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<div class="flex-1 relative">
+<textarea class="w-full rounded-full border-none bg-background-light px-6 py-3 pr-20 focus:ring-2 focus:ring-primary/30 resize-none min-h-[48px] max-h-32 text-sm text-slate-800 placeholder:text-slate-400" placeholder="Type a spicy message..." rows="1"></textarea>
+<span class="absolute right-6 bottom-3 text-[10px] font-bold text-slate-400 uppercase tracking-tighter">0/250</span>
+</div>
+<button class="bg-gradient-to-r from-primary to-[#ff8bb3] text-white rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center justify-center">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Floating Action Button (Mobile Only) -->
+<button class="md:hidden fixed bottom-6 right-6 bg-primary text-white p-4 rounded-full shadow-2xl">
+<span class="material-symbols-outlined">chat</span>
+</button>
+</main>
+</div>
+</body></html>

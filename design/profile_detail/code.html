@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>PingFlirt - Profile Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#f6558b",
+                        "primary-light": "#ff8da1",
+                        "background-light": "#f8f5f6",
+                        "background-dark": "#221016",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        .gradient-btn {
+            background: linear-gradient(to right, #f6558b, #ff8da1);
+        }
+        .outline-gradient-btn {
+            border: 2px solid transparent;
+            background: linear-gradient(white, white) padding-box,
+                        linear-gradient(to right, #f6558b, #ff8da1) border-box;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-[#181113]">
+<div class="flex h-screen overflow-hidden">
+<!-- Sidebar Navigation -->
+<aside class="w-64 bg-white dark:bg-[#1a0c11] border-r border-primary/10 flex flex-col h-full shrink-0">
+<div class="p-6 flex items-center gap-3">
+<div class="size-10 rounded-full bg-primary flex items-center justify-center text-white">
+<span class="material-symbols-outlined font-bold">favorite</span>
+</div>
+<div>
+<h1 class="text-[#181113] dark:text-white text-lg font-bold leading-tight">PingFlirt</h1>
+<p class="text-primary text-xs font-medium uppercase tracking-wider">Dating App</p>
+</div>
+</div>
+<nav class="flex-1 px-4 mt-4 space-y-2">
+<a class="flex items-center gap-3 px-4 py-3 rounded-full text-gray-500 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">house</span>
+<span class="font-medium text-sm">Home</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full text-gray-500 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="font-medium text-sm">Messages</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full bg-primary/10 text-primary transition-colors" href="#">
+<span class="material-symbols-outlined fill-1">explore</span>
+<span class="font-medium text-sm">Discover</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 rounded-full text-gray-500 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span class="font-medium text-sm">Matches</span>
+</a>
+</nav>
+<div class="px-4 py-6 space-y-2 border-t border-primary/10">
+<a class="flex items-center gap-3 px-4 py-3 rounded-full text-gray-500 hover:bg-primary/5 transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-medium text-sm">Settings</span>
+</a>
+<div class="p-4 bg-primary/5 rounded-2xl mt-4">
+<div class="flex items-center gap-3">
+<div class="size-10 rounded-full bg-cover bg-center border-2 border-primary" data-alt="User personal small profile avatar circle" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDAgdKstiXnauHojWIRNS57L316l8fQC4EGinF2MNZDA6Z_Tfot0WL7pIGHQFwzctqyAndKoB6-2PUX1S5dfVrBB2TVUsDbr-MozCStzUPK-J38dbu6wgrDpZ_poCtRa4H-amr_liK-96v-bh5-jOe2nva55WJw0wVAfORW50WJYSlTT5rKs3VGCmEMP7qAZrM0kNMdFKJ2tyMVsWTutzKBBb2lsjY4vKWvrj0RYW2wkxRtmOghSZ4igIPL1u9Tj7Qj-RJuqObkrXA')"></div>
+<div class="overflow-hidden">
+<p class="text-sm font-bold truncate">Alex James</p>
+<p class="text-xs text-gray-500">Premium Member</p>
+</div>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto bg-background-light p-8">
+<div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-12 items-start">
+<!-- Left: Profile Image -->
+<div class="w-full md:w-5/12 sticky top-0">
+<div class="relative group">
+<div class="aspect-[3/4] rounded-xl overflow-hidden shadow-2xl shadow-primary/20 bg-gray-200">
+<img alt="Sarah Profile" class="w-full h-full object-cover" data-alt="Close up high quality portrait of Sarah smiling" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCTAOQzAryDA0YngytluOOPRl1r8iAk2ibpFWa3VCzvxSGNbRa2K9UpLPbYXRVYpVJJdy4VNo1oY4Jx2hyJ93XpkR_47RgXyaoWLj2-HzznttO8J94ZXIhzzvjyDvafvvtjf_DLWhH81Iic0IOOEWz8_4ZHQCAtsjbSjzrug3PKls1xm_-biYdHNIqapnb0oxSYtDUxnVqLRakY0lfJc8yYSMFtsHp84eYBsDNCqvg1EnzaRBZbpnS0euWVLYjLwxlM5Hh0iXyzkoU"/>
+</div>
+<div class="absolute bottom-6 left-6 right-6 flex justify-between items-center glass-card p-4 rounded-full">
+<div class="flex gap-2">
+<span class="size-2 rounded-full bg-white/50"></span>
+<span class="size-2 rounded-full bg-white"></span>
+<span class="size-2 rounded-full bg-white/50"></span>
+</div>
+<button class="size-10 rounded-full bg-white text-primary flex items-center justify-center hover:scale-110 transition-transform shadow-lg">
+<span class="material-symbols-outlined">fullscreen</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Right: Profile Details -->
+<div class="w-full md:w-7/12 py-4">
+<div class="flex flex-col gap-8">
+<!-- Header Section -->
+<div class="space-y-4">
+<div class="flex items-end gap-4">
+<h2 class="text-5xl font-black text-[#181113] tracking-tight">Sarah, 26</h2>
+<div class="flex items-center gap-2 mb-2 bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+</span>
+                                    Active Now
+                                </div>
+</div>
+<div class="flex items-center gap-4 text-gray-500">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-lg">location_on</span>
+<span class="text-sm font-medium">Brooklyn, New York</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-lg">work</span>
+<span class="text-sm font-medium">Creative Director</span>
+</div>
+</div>
+</div>
+<!-- Bio Section -->
+<div class="space-y-3">
+<h3 class="text-lg font-bold text-[#181113]">About Me</h3>
+<p class="text-gray-600 leading-relaxed text-lg max-w-xl">
+                                Just a coffee enthusiast looking for someone to explore the city's hidden gems with. 
+                                Usually found in a bookstore or hiking up a trail on weekends. 
+                                Photography is my passion, but good conversation is what keeps me around. ☕️📸
+                            </p>
+</div>
+<!-- Interests Chips -->
+<div class="space-y-3">
+<h3 class="text-lg font-bold text-[#181113]">Interests</h3>
+<div class="flex flex-wrap gap-2">
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Photography</div>
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Travel</div>
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Coffee Lover</div>
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Hiking</div>
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Vinyl Records</div>
+<div class="px-5 py-2 rounded-full bg-white border border-primary/10 text-gray-700 text-sm font-medium hover:border-primary/30 transition-colors cursor-default">Sushi</div>
+</div>
+</div>
+<!-- Action Buttons -->
+<div class="pt-6 space-y-4">
+<div class="flex flex-wrap gap-4">
+<button class="gradient-btn px-8 py-4 rounded-full text-white font-bold flex items-center gap-3 shadow-xl shadow-primary/20 hover:scale-105 transition-transform">
+<span class="material-symbols-outlined">send</span>
+                                    Send Message
+                                </button>
+<button class="outline-gradient-btn px-10 py-4 rounded-full text-primary font-bold hover:scale-105 transition-transform">
+                                    Wynk
+                                </button>
+<button class="size-[56px] flex items-center justify-center rounded-full bg-white border border-primary/10 text-gray-400 hover:text-primary transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<p class="text-gray-400 text-xs italic flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">schedule</span>
+                                Replies may take some time if offline.
+                            </p>
+</div>
+<!-- Extra Details -->
+<div class="grid grid-cols-2 gap-6 pt-6 border-t border-primary/5">
+<div class="space-y-1">
+<p class="text-xs font-bold uppercase tracking-widest text-gray-400">Height</p>
+<p class="font-medium">168 cm</p>
+</div>
+<div class="space-y-1">
+<p class="text-xs font-bold uppercase tracking-widest text-gray-400">Education</p>
+<p class="font-medium">NYU Tisch School</p>
+</div>
+<div class="space-y-1">
+<p class="text-xs font-bold uppercase tracking-widest text-gray-400">Zodiac</p>
+<p class="font-medium">Gemini</p>
+</div>
+<div class="space-y-1">
+<p class="text-xs font-bold uppercase tracking-widest text-gray-400">Smoking</p>
+<p class="font-medium">Never</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>
