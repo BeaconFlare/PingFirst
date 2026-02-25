@@ -59,7 +59,11 @@ export default function ProfilesSection({
       const data = await res.json();
       if (res.ok) {
         onWynkedChange(botId);
-        window.dispatchEvent(new CustomEvent("pingflirt:credits-updated"));
+        window.dispatchEvent(
+          new CustomEvent("pingflirt:credits-updated", {
+            detail: data.credits !== undefined ? { credits: data.credits } : undefined,
+          })
+        );
         toast.success("Wynk sent! 😉");
       } else {
         toast.error(data.error || "Failed to send Wynk");

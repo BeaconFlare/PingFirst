@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSocket } from "@/lib/socket";
 import ImageLightbox from "./ImageLightbox";
 import { useToast } from "./Toast";
+import EmojiPicker from "./EmojiPicker";
 
 type Message = {
   id: string;
@@ -40,7 +41,10 @@ export default function AdminChatWindow({
   const [typing, setTyping] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [lightboxCaption, setLightboxCaption] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<{ file: File; url: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const socket = useSocket(undefined, adminId || undefined);
 
   const scrollToBottom = () => {
@@ -75,7 +79,7 @@ export default function AdminChatWindow({
 
   useEffect(() => {
     if (!socket) return;
-    const handler = (msg: Message & { isFromBot?: boolean }) => {
+    const handler = (msg: Message & { senderType?: string; isFromBot?: boolean }) => {
       setMessages((prev) => [
         ...prev,
         { ...msg, isFromUser: msg.senderType === "user" },
@@ -102,10 +106,38 @@ export default function AdminChatWindow({
 
   const sendMessage = async (text?: string, imageUrl?: string) => {
     const content = text ?? input.trim();
-    const img = imageUrl;
-    if (!content && !img && !sending) return;
+    let img = imageUrl;
+    if (!content && !img && !imagePreview && !sending) return;
     setSending(true);
     if (!imageUrl) setInput("");
+
+    if (imagePreview && !img) {
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append("image", imagePreview.file);
+        const res = await fetch("/api/upload/chat-image", { method: "POST", body: formData });
+        const data = await res.json();
+        if (res.ok) {
+          img = data.url;
+        } else {
+          toast.error(data.error || "Upload failed");
+          setSending(false);
+          setUploading(false);
+          return;
+        }
+      } catch {
+        toast.error("Upload failed");
+        setSending(false);
+        setUploading(false);
+        return;
+      } finally {
+        if (imagePreview) URL.revokeObjectURL(imagePreview.url);
+        setImagePreview(null);
+        setUploading(false);
+      }
+    }
+
     try {
       const res = await fetch(`/api/admin/chats/${chatId}/messages`, {
         method: "POST",
@@ -136,6 +168,25 @@ export default function AdminChatWindow({
     socket?.emit("typing:start", { chatId });
     const t = setTimeout(() => socket?.emit("typing:stop", { chatId }), 2000);
     return () => clearTimeout(t);
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) {
+      toast.error("Please select an image");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
+    setImagePreview({ file, url: URL.createObjectURL(file) });
+    fileInputRef.current && (fileInputRef.current.value = "");
+  };
+
+  const clearImagePreview = () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview.url);
+    setImagePreview(null);
   };
 
   const openImage = (src: string, caption?: string) => {
@@ -276,7 +327,7 @@ export default function AdminChatWindow({
                   key={img.id}
                   type="button"
                   onClick={() => sendMessage("", img.imageUrl)}
-                  disabled={sending}
+                  disabled={sending || uploading}
                   className="shrink-0 w-14 h-14 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-700 focus:ring-2 focus:ring-primary/30"
                 >
                   <img
@@ -288,8 +339,48 @@ export default function AdminChatWindow({
               ))}
             </div>
           )}
-          <div className="flex items-end gap-3">
-            <div className="flex-1 relative">
+          {imagePreview && (
+            <div className="flex items-center gap-2 p-2 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <img
+                src={imagePreview.url}
+                alt="Preview"
+                className="w-16 h-16 object-cover rounded-lg"
+              />
+              <span className="text-sm text-slate-500 dark:text-slate-400 flex-1 truncate">
+                {imagePreview.file.name}
+              </span>
+              <button
+                type="button"
+                onClick={clearImagePreview}
+                className="p-1.5 rounded-full text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-red-500"
+                aria-label="Remove"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={handleImageSelect}
+              disabled={sending}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={sending}
+              className="h-12 w-12 shrink-0 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-300 transition-colors disabled:opacity-50"
+              aria-label="Attach image"
+            >
+              <span className="material-symbols-outlined text-xl">attach_file</span>
+            </button>
+            <div className="shrink-0">
+              <EmojiPicker onSelect={(emoji: string) => setInput((prev) => prev + emoji)} />
+            </div>
+            <div className="flex-1 min-w-0 flex items-center">
               <textarea
                 value={input}
                 onChange={(e) => {
@@ -310,10 +401,10 @@ export default function AdminChatWindow({
             <button
               type="button"
               onClick={() => sendMessage()}
-              disabled={sending || !input.trim()}
-              className="bg-primary text-white rounded-full p-3 shadow-lg hover:opacity-90 active:scale-95 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={sending || (!input.trim() && !imagePreview)}
+              className="h-12 w-12 shrink-0 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span className="material-symbols-outlined">send</span>
+              <span className="material-symbols-outlined text-xl">send</span>
             </button>
           </div>
         </div>

@@ -54,7 +54,7 @@ export async function POST(
       creditsDeducted = MESSAGE_CREDIT_COST;
     }
 
-    const msg = await prisma.$transaction(async (tx) => {
+    const { msg, credits: updatedCredits } = await prisma.$transaction(async (tx) => {
       const m = await tx.message.create({
         data: {
           chatId,
@@ -73,13 +73,16 @@ export async function POST(
           adminUnreadCount: { increment: 1 },
         },
       });
+      let credits: number | undefined;
       if (creditsDeducted > 0) {
-        await tx.user.update({
+        const updated = await tx.user.update({
           where: { id: session.userId },
           data: { credits: { decrement: creditsDeducted } },
+          select: { credits: true },
         });
+        credits = updated.credits;
       }
-      return m;
+      return { msg: m, credits };
     });
 
     // Broadcast via Socket.io
@@ -95,7 +98,7 @@ export async function POST(
       });
     }
 
-    return NextResponse.json({
+    const response: { message: object; credits?: number } = {
       message: {
         id: msg.id,
         message: msg.message,
@@ -104,7 +107,11 @@ export async function POST(
         createdAt: msg.createdAt,
         isFromBot: false,
       },
-    });
+    };
+    if (updatedCredits !== undefined) {
+      response.credits = updatedCredits;
+    }
+    return NextResponse.json(response);
   } catch (error) {
     console.error("Message send error:", error);
     return NextResponse.json({ error: "Failed to send message" }, { status: 500 });

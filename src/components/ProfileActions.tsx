@@ -69,8 +69,15 @@ export default function ProfileActions({ botId }: Props) {
       const data = await res.json();
       if (res.ok) {
         setWynked(true);
-        window.dispatchEvent(new CustomEvent("pingflirt:credits-updated"));
+        setHasChat(true);
+        if (data.chatId) setChatId(data.chatId);
+        window.dispatchEvent(
+          new CustomEvent("pingflirt:credits-updated", {
+            detail: data.credits !== undefined ? { credits: data.credits } : undefined,
+          })
+        );
         toast.success("Wynk sent! 😉");
+        if (data.chatId) router.push(`/conversations?chat=${data.chatId}`);
       } else {
         toast.error(data.error || "Failed to send Wynk");
       }

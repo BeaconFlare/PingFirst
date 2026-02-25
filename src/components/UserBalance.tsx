@@ -20,7 +20,14 @@ export default function UserBalance() {
   }, []);
 
   useEffect(() => {
-    const handler = () => fetchUser(true);
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ credits?: number }>).detail;
+      if (detail?.credits !== undefined) {
+        setUser((prev) => (prev ? { ...prev, credits: detail.credits! } : null));
+      } else {
+        fetchUser(true);
+      }
+    };
     window.addEventListener("pingflirt:credits-updated", handler);
     return () => window.removeEventListener("pingflirt:credits-updated", handler);
   }, []);

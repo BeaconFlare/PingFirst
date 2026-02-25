@@ -43,8 +43,8 @@ export default function ProfilesWithFilters({ profiles }: { profiles: Profile[] 
       fetch("/api/user/chats").then((r) => r.json()),
     ]).then(([meRes, favRes, chatsRes]) => {
       setIsLoggedIn(!!meRes?.user);
-      setFavoritedIds(new Set(favRes?.favorites ?? []));
-      const botIds = new Set(chatsRes?.botIds ?? []);
+      setFavoritedIds(new Set((favRes?.favorites ?? []) as string[]));
+      const botIds = new Set<string>((chatsRes?.botIds ?? []) as string[]);
       setWynkedIds(botIds);
       setChatBotIds(botIds);
     });

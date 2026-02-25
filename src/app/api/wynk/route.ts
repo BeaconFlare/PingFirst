@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth-user";
 import { prisma } from "@/lib/db";
 
 const WYNK_COST = 10;
-const WYNK_MESSAGE = "😉";
+const WYNK_MESSAGE = "😉"; // wink emoji
 
 export async function POST(request: NextRequest) {
   const session = await requireUser();
@@ -89,12 +89,12 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    await prisma.$transaction([
-      prisma.user.update({
+    const { msg, updatedUser } = await prisma.$transaction(async (tx) => {
+      await tx.user.update({
         where: { id: session.userId },
         data: { credits: { decrement: WYNK_COST } },
-      }),
-      prisma.message.create({
+      });
+      const m = await tx.message.create({
         data: {
           chatId: chat.id,
           senderType: "user",
@@ -102,21 +102,35 @@ export async function POST(request: NextRequest) {
           message: WYNK_MESSAGE,
           creditsDeducted: WYNK_COST,
         },
-      }),
-      prisma.chat.update({
+      });
+      await tx.chat.update({
         where: { id: chat.id },
-        data: { lastMessageAt: new Date(), status: "active" },
-      }),
-    ]);
-
-    const updatedUser = await prisma.user.findUnique({
-      where: { id: session.userId },
-      select: { credits: true },
+        data: { lastMessageAt: new Date(), status: "active", adminUnreadCount: { increment: 1 } },
+      });
+      const u = await tx.user.findUnique({
+        where: { id: session.userId },
+        select: { credits: true },
+      });
+      return { msg: m, updatedUser: u };
     });
+
+    // Broadcast to chat room so it appears in real-time
+    const io = (global as unknown as { io?: { to: (r: string) => { emit: (e: string, d: unknown) => void } } }).io;
+    if (io) {
+      io.to(`chat:${chat.id}`).emit("message:new", {
+        id: msg.id,
+        message: msg.message,
+        imageUrl: null,
+        senderType: "user",
+        createdAt: msg.createdAt,
+        isFromBot: false,
+      });
+    }
 
     return NextResponse.json({
       success: true,
       credits: updatedUser?.credits ?? credits - WYNK_COST,
+      chatId: chat.id,
     });
   } catch (error) {
     console.error("Wynk error:", error);

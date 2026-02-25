@@ -31,6 +31,7 @@ export default function AdminSidebar() {
     { href: "/admin/bots", label: "Bots", icon: "smart_toy" },
     { href: "/admin/users", label: "Users", icon: "people" },
     { href: "/admin/conversations", label: "Conversations", icon: "chat" },
+    { href: "/admin/game-settings", label: "Game Settings", icon: "sports_esports" },
   ];
 
   return (

@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { useSocket } from "@/lib/socket";
 import ImageLightbox from "./ImageLightbox";
 import { useToast } from "./Toast";
+import EmojiPicker from "./EmojiPicker";
 
 type Message = {
   id: string;
@@ -39,7 +39,10 @@ export default function ChatWindow({
   const [typing, setTyping] = useState(false);
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [lightboxCaption, setLightboxCaption] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [imagePreview, setImagePreview] = useState<{ file: File; url: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const socket = useSocket(userId || undefined, undefined);
 
   const scrollToBottom = () => {
@@ -96,32 +99,85 @@ export default function ChatWindow({
     };
   }, [socket]);
 
-  const sendMessage = async () => {
-    const text = input.trim();
-    if (!text && !sending) return;
+  const sendMessage = async (text?: string, imageUrl?: string) => {
+    const content = text ?? input.trim();
+    let img = imageUrl;
+    if (!content && !img && !imagePreview && !sending) return;
     setSending(true);
-    setInput("");
+    if (!imageUrl) setInput("");
+
+    if (imagePreview && !img) {
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append("image", imagePreview.file);
+        const res = await fetch("/api/upload/chat-image", { method: "POST", body: formData });
+        const data = await res.json();
+        if (res.ok) {
+          img = data.url;
+        } else {
+          toast.error(data.error || "Upload failed");
+          setSending(false);
+          setUploading(false);
+          return;
+        }
+      } catch {
+        toast.error("Upload failed");
+        setSending(false);
+        setUploading(false);
+        return;
+      } finally {
+        if (imagePreview) URL.revokeObjectURL(imagePreview.url);
+        setImagePreview(null);
+        setUploading(false);
+      }
+    }
+
     try {
       const res = await fetch(`/api/chats/${chatId}/messages`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: content || "", imageUrl: img }),
       });
       const data = await res.json();
       if (res.ok) {
         setMessages((prev) => [...prev, data.message]);
         socket?.emit("typing:stop", { chatId });
         onNewMessage?.();
+        if (data.credits !== undefined) {
+          window.dispatchEvent(
+            new CustomEvent("pingflirt:credits-updated", { detail: { credits: data.credits } })
+          );
+        }
       } else {
         toast.error(data.error || "Failed to send");
-        setInput(text);
+        if (!imageUrl) setInput(content);
       }
     } catch {
       toast.error("Failed to send");
-      setInput(text);
+      if (!imageUrl) setInput(content);
     } finally {
       setSending(false);
     }
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !file.type.startsWith("image/")) {
+      toast.error("Please select an image");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image must be under 5MB");
+      return;
+    }
+    setImagePreview({ file, url: URL.createObjectURL(file) });
+    fileInputRef.current && (fileInputRef.current.value = "");
+  };
+
+  const clearImagePreview = () => {
+    if (imagePreview) URL.revokeObjectURL(imagePreview.url);
+    setImagePreview(null);
   };
 
   const handleTyping = () => {
@@ -266,9 +322,49 @@ export default function ChatWindow({
           <div ref={messagesEndRef} />
         </div>
 
-        <div className="p-6 bg-white dark:bg-slate-900 border-t border-primary/10 shrink-0">
-          <div className="flex items-end gap-3">
-            <div className="flex-1 relative">
+        <div className="p-6 bg-white dark:bg-slate-900 border-t border-primary/10 shrink-0 space-y-2">
+          {imagePreview && (
+            <div className="flex items-center gap-2 p-2 bg-slate-100 dark:bg-slate-800 rounded-xl">
+              <img
+                src={imagePreview.url}
+                alt="Preview"
+                className="w-16 h-16 object-cover rounded-lg"
+              />
+              <span className="text-sm text-slate-500 dark:text-slate-400 flex-1 truncate">
+                {imagePreview.file.name}
+              </span>
+              <button
+                type="button"
+                onClick={clearImagePreview}
+                className="p-1.5 rounded-full text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-700 hover:text-red-500"
+                aria-label="Remove"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+          )}
+          <div className="flex items-center gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={handleImageSelect}
+              disabled={sending}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={sending}
+              className="h-12 w-12 shrink-0 rounded-full flex items-center justify-center text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-700 dark:hover:text-slate-300 transition-colors disabled:opacity-50"
+              aria-label="Attach image"
+            >
+              <span className="material-symbols-outlined text-xl">attach_file</span>
+            </button>
+            <div className="shrink-0">
+              <EmojiPicker onSelect={(emoji: string) => setInput((prev) => prev + emoji)} />
+            </div>
+            <div className="flex-1 min-w-0 flex items-center">
               <textarea
                 value={input}
                 onChange={(e) => {
@@ -288,11 +384,11 @@ export default function ChatWindow({
             </div>
             <button
               type="button"
-              onClick={sendMessage}
-              disabled={sending || !input.trim()}
-              className="bg-gradient-to-r from-primary to-[#ff8bb3] text-white rounded-full p-3 shadow-lg hover:scale-105 active:scale-95 transition-all flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              onClick={() => sendMessage()}
+              disabled={sending || (!input.trim() && !imagePreview)}
+              className="h-12 w-12 shrink-0 rounded-full bg-gradient-to-r from-primary to-[#ff8bb3] text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span className="material-symbols-outlined">send</span>
+              <span className="material-symbols-outlined text-xl">send</span>
             </button>
           </div>
         </div>

@@ -33,6 +33,7 @@ model User {
   chats       Chat[]
   favorites   Favorite[]
   savedImages SavedImage[]
+  gameSwipes  GameSwipe[]
 }
 
 model Favorite {
@@ -47,19 +48,21 @@ model Favorite {
 }
 
 model Bot {
-  id          String       @id @default(cuid())
-  name        String
-  age         Int
-  bio         String
-  interests   String       // JSON array stored as string, e.g. ["Photography","Travel"]
-  image       String?
-  isActive    Boolean      @default(true)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  chats       Chat[]
-  favorites   Favorite[]
-  gallery     BotGallery[]
-  savedImages SavedImage[]
+  id            String       @id @default(cuid())
+  name          String
+  age           Int
+  bio           String
+  interests     String       // JSON array stored as string, e.g. ["Photography","Travel"]
+  image         String?
+  isActive      Boolean      @default(true)
+  inGameProfile Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  chats         Chat[]
+  favorites     Favorite[]
+  gallery       BotGallery[]
+  savedImages   SavedImage[]
+  gameSwipes    GameSwipe[]
 }
 
 model Chat {
@@ -111,6 +114,18 @@ model SavedImage {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
   chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}
+
+model GameSwipe {
+  id        String   @id @default(cuid())
+  userId    String
+  botId     String
+  action    String   // accepted | rejected
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, botId])
 }
 
 model Operator {

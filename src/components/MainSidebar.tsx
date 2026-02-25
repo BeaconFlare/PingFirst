@@ -6,20 +6,22 @@ import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
 import UserBalance from "./UserBalance";
 import UserAuthNav from "./UserAuthNav";
+import PlayGameModal from "./PlayGameModal";
 
 const STORAGE_KEY = "pingflirt-sidebar-collapsed";
 
 const navItems = [
   { href: "/", label: "Profiles", icon: "person_search" },
   { href: "/conversations", label: "Conversations", icon: "forum" },
-  { href: "/conversations?tab=gallery", label: "Gallery", icon: "collections" },
-  { href: "#", label: "Settings", icon: "settings" },
+  { href: "/matches", label: "My Matches", icon: "people" },
+  { href: "/settings", label: "Settings", icon: "settings" },
 ];
 
 export default function MainSidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [playGameOpen, setPlayGameOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -77,11 +79,41 @@ export default function MainSidebar() {
             <UserBalance />
           </div>
           <nav className="flex-1 px-4 space-y-2">
-            {navItems.map((item) => {
+            {navItems.slice(0, 2).map((item) => {
               const isActive =
                 item.href === "/"
                   ? pathname === "/"
-                  : item.href !== "#" && pathname.startsWith(item.href);
+                  : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
+                    isActive
+                      ? "active-nav"
+                      : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  <span className="material-symbols-outlined">
+                    {item.icon}
+                  </span>
+                  <span className="font-medium">{item.label}</span>
+                </Link>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setPlayGameOpen(true)}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl w-full text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 transition-all"
+            >
+              <span className="material-symbols-outlined">favorite</span>
+              <span className="font-medium">Play Game</span>
+            </button>
+            {navItems.slice(2).map((item) => {
+              const isActive =
+                item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href);
               return (
                 <Link
                   key={item.href}
@@ -100,6 +132,10 @@ export default function MainSidebar() {
               );
             })}
           </nav>
+          <PlayGameModal
+            isOpen={playGameOpen}
+            onClose={() => setPlayGameOpen(false)}
+          />
           <UserAuthNav />
         </div>
       </aside>
