@@ -1,0 +1,124 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  username    String       @unique
+  password    String
+  email       String?
+  credits     Int          @default(100)
+  lastCreditReset DateTime @default(now())
+  bannedAt    DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  chats       Chat[]
+  favorites   Favorite[]
+  savedImages SavedImage[]
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  botId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, botId])
+}
+
+model Bot {
+  id          String       @id @default(cuid())
+  name        String
+  age         Int
+  bio         String
+  interests   String       // JSON array stored as string, e.g. ["Photography","Travel"]
+  image       String?
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  chats       Chat[]
+  favorites   Favorite[]
+  gallery     BotGallery[]
+  savedImages SavedImage[]
+}
+
+model Chat {
+  id               String    @id @default(cuid())
+  userId           String
+  botId            String
+  status           String    @default("new") // new | active | closed
+  lastMessageAt    DateTime?
+  userUnreadCount  Int       @default(0)
+  adminUnreadCount Int       @default(0)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot              Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  messages         Message[]
+  savedImages      SavedImage[]
+
+  @@unique([userId, botId])
+}
+
+model Message {
+  id              String   @id @default(cuid())
+  chatId          String
+  senderType      String   // user | operator
+  senderId        String?
+  message         String
+  imageUrl        String?
+  creditsDeducted Int     @default(0)
+  createdAt       DateTime @default(now())
+  chat            Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}
+
+model BotGallery {
+  id        String   @id @default(cuid())
+  botId     String
+  imageUrl  String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+}
+
+model SavedImage {
+  id        String   @id @default(cuid())
+  userId    String
+  botId     String
+  chatId    String
+  imageUrl  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  chat      Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}
+
+model Operator {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime  @updatedAt
+}
